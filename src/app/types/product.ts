@@ -7,4 +7,5 @@ export type Product = {
   image: string;
   quantity?: number;
   category?: string;
+  uid ?: string;
 };

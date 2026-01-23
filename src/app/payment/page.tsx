@@ -10,7 +10,7 @@ export default function PaymentPage() {
   const cartItems = useSelector((state: RootState) => state.cart.cartItems);
   const subtotal = cartItems.reduce(
     (acc, item) => acc + item.price * (item.quantity || 0),
-    0
+    0,
   );
 
   const [payment, setPayment] = useState({
@@ -50,11 +50,15 @@ export default function PaymentPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#a7f697] py-10">
       <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md space-y-6">
-        <h1 className="text-2xl font-bold text-gray-800 text-center">Payment Details</h1>
+        <h1 className="text-2xl font-bold text-gray-800 text-center">
+          Payment Details
+        </h1>
 
         {/* Card Number */}
         <div>
-          <label className="text-sm font-medium text-gray-700">Card Number</label>
+          <label className="text-sm font-medium text-gray-700">
+            Card Number
+          </label>
           <input
             type="text"
             name="cardNumber"
@@ -93,7 +97,9 @@ export default function PaymentPage() {
 
         {/* Cardholder Name */}
         <div>
-          <label className="text-sm font-medium text-gray-700">Cardholder Name</label>
+          <label className="text-sm font-medium text-gray-700">
+            Cardholder Name
+          </label>
           <input
             type="text"
             name="name"
@@ -112,7 +118,7 @@ export default function PaymentPage() {
 
         {/* Pay Button */}
         <button
-          onClick={handlePayment}
+          onClick={() => router.push("/orderSuccessful")}
           disabled={!isValid}
           className={`w-full py-3 rounded-full font-medium text-white transition ${
             isValid

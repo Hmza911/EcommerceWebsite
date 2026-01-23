@@ -1,5 +1,3 @@
-// redux/slice.ts
-
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { Product } from "@/app/types/product";
 
@@ -9,9 +7,7 @@ interface CartState {
   cartItems: CartItem[];
 }
 
-/* =========================
-   Local Storage Helpers
-========================= */
+/*  Local Storage Helpers */
 
 const loadCartFromStorage = (): CartItem[] => {
   if (typeof window === "undefined") return [];
@@ -24,15 +20,15 @@ const saveCartToStorage = (cartItems: CartItem[]) => {
   localStorage.setItem("cart", JSON.stringify(cartItems));
 };
 
-/* =========================
+/* ===========
    Initial State
-========================= */
+============== */
 
 const initialState: CartState = {
   cartItems: loadCartFromStorage(),
 };
 
-/* =========================
+/* 
    Slice
 ========================= */
 
@@ -46,12 +42,18 @@ const cartSlice = createSlice({
     },
 
     addItem: (state, action: PayloadAction<Product>) => {
-      const item = state.cartItems.find((i) => i.id === action.payload.id);
+      const incomingItem = action.payload;
+      const quantity = incomingItem.quantity ?? 1;
+
+      const item = state.cartItems.find((i) => i.id === incomingItem.id);
 
       if (item) {
-        item.quantity += 1;
+        item.quantity += quantity;
       } else {
-        state.cartItems.push({ ...action.payload, quantity: 1 });
+        state.cartItems.push({
+          ...incomingItem,
+          quantity,
+        });
       }
 
       saveCartToStorage(state.cartItems);
@@ -78,7 +80,7 @@ const cartSlice = createSlice({
           item.quantity -= 1;
         } else {
           state.cartItems = state.cartItems.filter(
-            (i) => i.id !== action.payload
+            (i) => i.id !== action.payload,
           );
         }
       }

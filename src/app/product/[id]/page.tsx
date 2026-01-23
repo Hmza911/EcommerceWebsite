@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import InfiniteScrollProducts from "@/components/InfiniteScrollProducts";
+import InfiniteScrollProducts from "@/app/mainpage/page";
 
 export default function ProductPage() {
   const [selectedCategory, setSelectedCategory] = useState("all");

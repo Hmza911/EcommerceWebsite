@@ -1,32 +1,15 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { useSelector } from "react-redux";
-import { RootState } from "@/redux/store";
+import useCheckoutCart from "@/hooks/useCheckoutCart";
+import useCheckoutForm from "@/hooks/useCheckoutForm";
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const cartItems = useSelector((state: RootState) => state.cart.cartItems);
 
-  const [form, setForm] = useState({
-    email: "",
-    address: "",
-    phone: "",
-  });
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const subtotal = cartItems.reduce(
-    (acc, item) => acc + item.price * (item.quantity || 0),
-    0
-  );
-
-  const isValid =
-    form.email && form.address && form.phone && cartItems.length > 0;
+  const { form, handleChange, isValid } = useCheckoutForm();
+  const { subtotal, cartItems } = useCheckoutCart();
 
   return (
     <div className="min-h-screen bg-[#a7f697] py-10">
@@ -49,7 +32,9 @@ export default function CheckoutPage() {
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700">Shipping Address</label>
+              <label className="text-sm font-medium text-gray-700">
+                Shipping Address
+              </label>
               <input
                 name="address"
                 value={form.address}
