@@ -1,14 +1,17 @@
 "use client";
-
+///all the imports
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { auth } from "@/app/Firebase/config";
+import { db } from "@/app/Firebase/config";
 import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
 } from "firebase/auth";
 import Image from "next/image";
+//for the user data bsed on uid
+import { doc, setDoc } from "firebase/firestore";
 
 export default function SignupPage() {
   const [firstName, setFirstName] = useState("");
@@ -21,26 +24,75 @@ export default function SignupPage() {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+  
 
     if (password !== confirmPassword) {
       alert("Passwords do not match");
       return;
     }
-
+    //for the signup by putting details
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
+      //create user in firebase
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password,
+      );
+      console.log("Firebase Auth signup successful!", userCredential.user.uid);
+
+      const user = userCredential.user;
+      // Get the user's UID from logged-in user
+      const uid = user.uid;
+
+      //user collestion will be created by this
+      await setDoc(doc(db, "users", user.uid), {
+        email: user.email,
+        createdAt: new Date(),
+      });
+
+      // Create a sub-collection profile ad user info
+      await setDoc(doc(db, "users", uid, "profile", "info"), {
+        firstName,
+        lastName,
+      });
+
+      //redirect it to the main page
       router.push("/");
     } catch (error) {
+      console.log("Signup failed:", error);
+
       const message =
         error instanceof Error ? error.message : "An error occurred";
       alert(message);
     }
   };
-
+  //for the google signup
   const handleGoogleSignup = async () => {
     try {
       const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+
+      //checks user already exsists  or  not
+      const userDocRef = doc(db, "users", user.uid);
+      await setDoc(
+        userDocRef,
+        {
+          email: user.email,
+          createdAt: new Date(),
+        },
+        { merge: true }, // Merge with existing data don't overwrite
+      );
+      //for the profile subcollectin
+      await setDoc(
+        doc(db, "users", user.uid, "profile", "info"),
+        {
+          firstName: user.displayName?.split(" ")[0] || "",
+          lastName: user.displayName?.split(" ")[1] || "",
+        },
+        { merge: true }, // Merge with existing data don't overwrite
+      );
+
       router.push("/");
     } catch (error) {
       const message =
@@ -75,7 +127,7 @@ export default function SignupPage() {
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
               required
-              className="input"
+              className="border border-gray-300 dark:border-gray-700 p-3 rounded focus:outline-none focus:ring-2 focus:ring-yellow-500 dark:bg-gray-700 dark:text-white "
             />
 
             <input
@@ -84,7 +136,8 @@ export default function SignupPage() {
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               required
-              className="input"
+                           className="border border-gray-300 dark:border-gray-700 p-3 rounded focus:outline-none focus:ring-2 focus:ring-yellow-500 dark:bg-gray-700 dark:text-white "
+
             />
 
             <input
@@ -93,7 +146,8 @@ export default function SignupPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="input"
+                            className="border border-gray-300 dark:border-gray-700 p-3 rounded focus:outline-none focus:ring-2 focus:ring-yellow-500 dark:bg-gray-700 dark:text-white "
+
             />
 
             <input
@@ -102,7 +156,7 @@ export default function SignupPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="input"
+              className="border border-gray-300 dark:border-gray-700 p-3 rounded focus:outline-none focus:ring-2 focus:ring-yellow-500 dark:bg-gray-700 dark:text-white"
             />
 
             <input
@@ -111,7 +165,7 @@ export default function SignupPage() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
-              className="input"
+              className="border border-gray-300 dark:border-gray-700 p-3 rounded focus:outline-none focus:ring-2 focus:ring-yellow-500 dark:bg-gray-700 dark:text-white"
             />
 
             <button className="bg-yellow-500 py-3 rounded font-bold">
@@ -127,7 +181,7 @@ export default function SignupPage() {
 
           <button
             onClick={handleGoogleSignup}
-            className="flex items-center justify-center border py-3 rounded"
+            className="flex items-center justify-center gap-3 w-full max-w-md mx-auto py-3 px-4 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-1"
           >
             <Image src="/google.jpg" alt="Google" width={24} height={24} />
             <span className="ml-2">Continue with Google</span>

@@ -80,7 +80,9 @@ export default function ProductDetailPage() {
             <div className="space-y-2 sm:space-y-3">
               {/* Quantity Selector */}
               <div>
-                <p className="text-xs sm:text-sm font-medium text-gray-700 mb-1">Quantity</p>
+                <p className="text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                  Quantity
+                </p>
                 <div className="inline-flex items-center border rounded-lg overflow-hidden text-xs sm:text-sm">
                   <button
                     className="px-2 py-1 font-bold hover:bg-gray-100"
@@ -100,7 +102,7 @@ export default function ProductDetailPage() {
 
               {/* Add to Cart */}
               <button
-                onClick={() => addToCart(product, quantity)}
+                onClick={() => addToCart(product, quantity, String(product.uid), )}
                 className="w-full bg-blue-600 text-white py-2 rounded-lg text-xs sm:text-sm font-semibold
                            hover:bg-blue-700 active:scale-95 transition-all"
               >

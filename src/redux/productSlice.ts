@@ -36,7 +36,7 @@ const productSlice = createSlice({
     setSelectedProduct: (state, action: PayloadAction<Product>) => {
       state.selectedProduct = action.payload;
     },
-    //clears the selected product from the state
+    ///clears the selected product from the state
     clearSelectedProduct: (state) => {
       state.selectedProduct = null;
     },

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { auth } from "@/app/Firebase/config";
 import Image from "next/image";
-
+//firebase authentication imports
 import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
@@ -16,43 +16,46 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const router = useRouter();
 
- const handleLogin = async (e: React.FormEvent) => {
-  e.preventDefault();
-  try {
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+  //for the login
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password,
+      );
 
-    //  Get the logged-in user
-    const user = userCredential.user;
-    console.log("Logged in user UID:", user.uid); // unique ID
-    console.log("Logged in user email:", user.email);
+      //  Get the logged-in user
+      const user = userCredential.user;
+      console.log("Logged in user UID:", user.uid); // unique ID
+      console.log("Logged in user email:", user.email);
 
-    
+      router.push("/"); // redirect
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "An error occurred";
+      alert(message);
+    }
+  };
+  //for google login
+  const handleGoogleLogin = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      const result = await signInWithPopup(auth, provider);
 
-    router.push("/"); // redirect
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "An error occurred";
-    alert(message);
-  }
-};
+      //  Get logged-in Google user
+      const user = result.user;
+      console.log("Logged in with Google UID:", user.uid);
+      console.log("Logged in with Google Email:", user.email);
 
- const handleGoogleLogin = async () => {
-  const provider = new GoogleAuthProvider();
-  try {
-    const result = await signInWithPopup(auth, provider);
-
-    //  Get logged-in Google user
-    const user = result.user;
-    console.log("Logged in with Google UID:", user.uid);
-    console.log("Logged in with Google Email:", user.email);
-
-   
-    router.push("/");
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "An error occurred";
-    alert(message);
-  }
-};
-
+      router.push("/");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "An error occurred";
+      alert(message);
+    }
+  };
 
   return (
     <div className="min-h-screen flex">

@@ -22,7 +22,7 @@ export default function useProduct(id: string | string[] | undefined) {
       const fetchProduct = async () => {
         try {
           const res = await axios.get(
-            `https://fakestoreapi.com/products/${id}`,
+            `https://api.escuelajs.co/api/v1/products/${id}`,
           );
           setProduct(res.data);
           console.log("Product fetched:", res.data);

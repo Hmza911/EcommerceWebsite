@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ReduxProvider from "@/components/ReduxProvider";
 import { Toaster } from "react-hot-toast";
+import AuthProvider from "./providers/AuthProvider";
+import "@/i18n";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,9 +32,11 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <ReduxProvider>
-          {children}
-          <Toaster position="top-right" reverseOrder={false} />
-          </ReduxProvider>
+          <AuthProvider>
+            {children}
+            <Toaster position="top-right" reverseOrder={false} />
+          </AuthProvider>
+        </ReduxProvider>
       </body>
     </html>
   );

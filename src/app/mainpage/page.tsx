@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Product } from "@/app/types/product";
 import { addItem } from "@/redux/slice";
+import { RootState } from "@/redux/store";
 import toast from "react-hot-toast";
 import { LoaderOne } from "../../components/ui/loader";
 import ProductCard from "@/components/ui/ProductCard";
@@ -19,6 +20,7 @@ export default function InfiniteScrollProducts({
   limit = 8,
 }: Props) {
   const dispatch = useDispatch();
+  const user = useSelector((state: RootState) => state.auth.user);
 
   // API data
   const { allProducts, loading } = useFetchProducts();
@@ -73,10 +75,14 @@ export default function InfiniteScrollProducts({
   // add to cart
   const handleAddToCart = useCallback(
     (product: Product) => {
-      dispatch(addItem({ ...product, quantity: 1 }));
+      if (!user?.uid) {
+        toast.error("Please login first");
+        return;
+      }
+      dispatch(addItem({ ...product, quantity: 1, uid: user.uid }));
       toast.success("Item added to cart!");
     },
-    [dispatch],
+    [dispatch, user?.uid],
   );
 
   return (

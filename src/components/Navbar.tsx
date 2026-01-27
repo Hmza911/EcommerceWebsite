@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
 import { signOut } from "firebase/auth";
 import { auth } from "@/app/Firebase/config";
-
 import CartIcon from "@/components/ui/cartIcon";
 import { RootState } from "@/redux/store";
+import useAddToWishlist from "@/app/wishlistpage/useAddToWishlist";
 
 export default function Navbar() {
   const router = useRouter();
@@ -17,12 +17,16 @@ export default function Navbar() {
   const cartItems = useSelector((state: RootState) => state.cart.cartItems);
   const cartCount = cartItems.reduce(
     (total, item) => total + (item.quantity || 0),
-    0,
+    0
   );
+  
 
-  // Wishlist
-  const wishlistItems = useSelector((state: RootState) => state.wishlist.items);
-  const wishlistCount = wishlistItems.length;
+
+  // Wishlist (UID-aware)
+  const { wishlistItems } = useAddToWishlist(); // <--- Use hook
+  const wishlistCount = wishlistItems.length || 0;
+
+  
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -40,10 +44,7 @@ export default function Navbar() {
   // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setDropdownOpen(false);
       }
     }

@@ -61,7 +61,7 @@ export default function WishlistPage() {
     if (!currentUserUID) return;
 
     // Dispatch addItem with UID
-    dispatch(addItem({ ...product, quantity: 1 }));
+    dispatch(addItem({ ...product, quantity: 1, uid: currentUserUID }));
 
     router.push("/cart"); // navigate to cart page
   };

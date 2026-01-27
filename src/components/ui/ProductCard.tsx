@@ -8,8 +8,6 @@ import { useDispatch } from "react-redux";
 import { setSelectedProduct } from "@/redux/productSlice";
 import { Heart } from "lucide-react"; // Lucide icon
 import useWishlist from "@/app/wishlistpage/useAddToWishlist"; // your custom hook
-import { useRouter } from "next/navigation";
-
 interface ProductCardProps {
   product: Product;
   onAddToCart: (product: Product) => void;
@@ -18,7 +16,6 @@ interface ProductCardProps {
 const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
   const dispatch = useDispatch();
   const { isWishlisted, toggleWishlist } = useWishlist();
-  const router = useRouter();
 
   return (
     <div className="bg-white dark:bg-gray-900 rounded-xl shadow-md hover:shadow-xl overflow-hidden flex flex-col transition-transform duration-300 hover:-translate-y-1 relative">
@@ -42,7 +39,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
             <button
               onClick={(e) => {
                 e.preventDefault(); // prevent any link navigation
-                toggleWishlist(product); // add/remove from wishlist
+                if (product.uid) {
+                  toggleWishlist({ ...product, uid: product.uid }); // add/remove from wishlist
+                } else {
+                  alert("Please login to manage your wishlist.");
+                }
               }}
               className={`p-2 rounded-full transition-all duration-300 
           ${
