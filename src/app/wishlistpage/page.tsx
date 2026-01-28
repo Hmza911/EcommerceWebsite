@@ -32,7 +32,7 @@ export default function WishlistPage() {
 
   if (!wishlistItems.length) {
     return (
-      <div className="flex flex-col items-center justify-center h-[70vh] text-center px-4">
+      <div className=" bg-white dark:bg-gray-800 text-black dark:text-white flex flex-col items-center justify-center h-[70vh] text-center px-4">
         <Heart className="text-red-400 w-16 h-16 mb-4 animate-pulse" />
         <h2 className="text-2xl font-semibold text-gray-700 dark:text-gray-200 mb-2">
           Your Wishlist is Empty

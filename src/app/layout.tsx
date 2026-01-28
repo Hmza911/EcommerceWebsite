@@ -5,6 +5,7 @@ import ReduxProvider from "@/components/ReduxProvider";
 import { Toaster } from "react-hot-toast";
 import AuthProvider from "./providers/AuthProvider";
 import "@/i18n";
+import Providers from "@/providers/ThemeProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,19 +24,21 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-white text-black dark:bg-gray-900 dark:text-white`}
       >
         <ReduxProvider>
-          <AuthProvider>
-            {children}
-            <Toaster position="top-right" reverseOrder={false} />
-          </AuthProvider>
+          <Providers>
+            <AuthProvider>
+              {children}
+              <Toaster position="top-right" />
+            </AuthProvider>
+          </Providers>
         </ReduxProvider>
       </body>
     </html>

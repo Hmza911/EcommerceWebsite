@@ -9,24 +9,22 @@ import { auth } from "@/app/Firebase/config";
 import CartIcon from "@/components/ui/cartIcon";
 import { RootState } from "@/redux/store";
 import useAddToWishlist from "@/app/wishlistpage/useAddToWishlist";
+import { useTheme } from "next-themes";
+import ThemeToggleButton from "./ThemeToggleButton";
 
 export default function Navbar() {
   const router = useRouter();
-
+  const { theme, setTheme } = useTheme();
   // Cart
   const cartItems = useSelector((state: RootState) => state.cart.cartItems);
   const cartCount = cartItems.reduce(
     (total, item) => total + (item.quantity || 0),
-    0
+    0,
   );
-  
-
 
   // Wishlist (UID-aware)
   const { wishlistItems } = useAddToWishlist(); // <--- Use hook
   const wishlistCount = wishlistItems.length || 0;
-
-  
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -44,7 +42,10 @@ export default function Navbar() {
   // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setDropdownOpen(false);
       }
     }
@@ -63,6 +64,7 @@ export default function Navbar() {
           >
             Ecommerce
           </h1>
+                <ThemeToggleButton />
 
           {/* Right Section */}
           <div className="flex items-center gap-4 relative">

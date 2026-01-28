@@ -82,7 +82,7 @@ export default function InfiniteScrollProducts({
       dispatch(addItem({ ...product, quantity: 1, uid: user.uid }));
       toast.success("Item added to cart!");
     },
-    [dispatch, user?.uid],
+    [dispatch, user],
   );
 
   return (
