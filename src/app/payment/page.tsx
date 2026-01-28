@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/redux/store";
 import { useRouter } from "next/navigation";
@@ -10,11 +10,25 @@ import "@/i18n";
 
 export default function PaymentPage() {
   const { t, i18n } = useTranslation();
+  const [lang, setLang] = useState<"en" | "ur">("en");
+
+  // Read persisted language on the client only (avoid SSR localStorage access)
+  useEffect(() => {
+    const stored = typeof window !== "undefined"
+      ? (window.localStorage.getItem("i18nextLng") as "en" | "ur" | null)
+      : null;
+    const nextLang: "en" | "ur" = stored === "ur" ? "ur" : "en";
+    setLang(nextLang);
+    i18n.changeLanguage(nextLang);
+    document.documentElement.dir = nextLang === "ur" ? "rtl" : "ltr";
+  }, [i18n]);
+
   ////toggle function
   const toogleLanguage = () => {
     const newLang = i18n.language === "en" ? "ur" : "en";
     i18n.changeLanguage(newLang);
-    localStorage.setItem("i18nextLng", newLang);
+    setLang(newLang);
+    window.localStorage.setItem("i18nextLng", newLang);
     //for the alignment of the urdu language
     document.documentElement.dir = newLang === "ur" ? "rtl" : "ltr";
   };
@@ -66,7 +80,7 @@ export default function PaymentPage() {
     dispatch(clearCart());
     // Clear this user's cart from localStorage
     if (currentUser?.uid) {
-      localStorage.removeItem(`cart_${currentUser.uid}`);
+      window.localStorage.removeItem(`cart_${currentUser.uid}`);
     }
     console.log("Cart cleared after payment");
 
@@ -84,7 +98,7 @@ export default function PaymentPage() {
         {/* toggle button for language eng urdu */}
         <div className="flex items-center justify-center mt-4">
           <span className="mr-3 font-medium">
-            {localStorage.getItem("i18nextLng") === "en" ? "English" : "اردو"}
+            {lang === "en" ? "English" : "اردو"}
           </span>
 
           <div
@@ -94,7 +108,7 @@ export default function PaymentPage() {
             {/* The sliding ball */}
             <div
               className={`absolute top-0.5 left-0.5 w-6 h-6 bg-white rounded-full shadow-md transform transition-transform duration-300 
-        ${localStorage.getItem("i18nextLng") === "ur" ? "translate-x-7" : "translate-x-0"}
+        ${lang === "ur" ? "translate-x-7" : "translate-x-0"}
       `}
             />
           </div>

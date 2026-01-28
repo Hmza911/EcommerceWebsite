@@ -1,40 +1,28 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import ProductCard from "@/components/ui/ProductCard";
 import { Heart, } from "lucide-react";
 import useAddToWishlist from "./useAddToWishlist";
-import { useDispatch } from "react-redux";
-import { addItem } from "@/redux/slice"; // cart slice
+import { useSelector } from "react-redux";
 import { Product } from "../types/product";
-import { auth } from "@/app/Firebase/config";
-import { onAuthStateChanged } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { LoaderOne } from "../../components/ui/loader";
+import useAddToCart from "@/hooks/useAddToCart";
+import { RootState } from "@/redux/store";
 
 export default function WishlistPage() {
   const { wishlistItems } = useAddToWishlist(); // wishlist hook
-  const dispatch = useDispatch();
   const router = useRouter();
+  const addToCart = useAddToCart();
+  const user = useSelector((state: RootState) => state.auth.user);
 
-  const [currentUserUID, setCurrentUserUID] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  // Listen for Firebase auth state
+  // Redirect if not logged in (auth state is managed globally by AuthProvider)
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        setCurrentUserUID(user.uid);
-      } else {
-        router.push("/loginpage"); // redirect if not logged in
-      }
-      setLoading(false);
-    });
+    if (!user?.uid) router.push("/loginpage");
+  }, [user?.uid, router]);
 
-    return () => unsubscribe();
-  }, [router]);
-
-  if (loading) {
+  if (!user?.uid) {
     return (
       <div className="flex items-center justify-center h-[70vh]">
         <LoaderOne />
@@ -58,12 +46,7 @@ export default function WishlistPage() {
   }
 
   const handleAddToCart = (product: Product) => {
-    if (!currentUserUID) return;
-
-    // Dispatch addItem with UID
-    dispatch(addItem({ ...product, quantity: 1, uid: currentUserUID }));
-
-    router.push("/cart"); // navigate to cart page
+    addToCart(product, 1);
   };
 
   return (

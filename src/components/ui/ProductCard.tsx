@@ -39,11 +39,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
             <button
               onClick={(e) => {
                 e.preventDefault(); // prevent any link navigation
-                if (product.uid) {
-                  toggleWishlist({ ...product, uid: product.uid }); // add/remove from wishlist
-                } else {
-                  alert("Please login to manage your wishlist.");
-                }
+                // UID is resolved internally (from auth state) inside the hook
+                toggleWishlist(product);
               }}
               className={`p-2 rounded-full transition-all duration-300 
           ${

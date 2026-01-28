@@ -102,7 +102,7 @@ export default function ProductDetailPage() {
 
               {/* Add to Cart */}
               <button
-                onClick={() => addToCart(product, quantity, String(product.uid), )}
+                onClick={() => addToCart(product, quantity)}
                 className="w-full bg-blue-600 text-white py-2 rounded-lg text-xs sm:text-sm font-semibold
                            hover:bg-blue-700 active:scale-95 transition-all"
               >
